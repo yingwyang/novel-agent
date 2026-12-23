@@ -1,0 +1,20 @@
+export const SCHEMA = [
+"CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, name TEXT NOT NULL, author TEXT, intro TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)",
+"CREATE TABLE IF NOT EXISTS volumes (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, title TEXT NOT NULL, ord INTEGER NOT NULL)",
+"CREATE TABLE IF NOT EXISTS chapters (id TEXT PRIMARY KEY, volume_id TEXT NOT NULL, title TEXT NOT NULL, ord INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'draft', word_count INTEGER NOT NULL DEFAULT 0, current_version_id TEXT)",
+"CREATE TABLE IF NOT EXISTS chapter_versions (id TEXT PRIMARY KEY, chapter_id TEXT NOT NULL, content TEXT NOT NULL, note TEXT, created_at INTEGER NOT NULL)",
+"CREATE TABLE IF NOT EXISTS lore_entries (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, category TEXT NOT NULL, title TEXT NOT NULL, body_md TEXT NOT NULL, tags TEXT, ord INTEGER NOT NULL DEFAULT 0)",
+"CREATE TABLE IF NOT EXISTS characters (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, name TEXT NOT NULL, level INTEGER NOT NULL DEFAULT 1, hp INTEGER, mp INTEGER, talent TEXT, status TEXT, hidden_md TEXT, relations_json TEXT, on_stage INTEGER NOT NULL DEFAULT 0)",
+"CREATE TABLE IF NOT EXISTS skills (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, category TEXT NOT NULL, name TEXT NOT NULL, level_min INTEGER, level_max INTEGER, rarity TEXT, note TEXT)",
+"CREATE TABLE IF NOT EXISTS character_skills (character_id TEXT NOT NULL, skill_id TEXT NOT NULL, level INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (character_id, skill_id))",
+"CREATE TABLE IF NOT EXISTS outlines (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, parent_id TEXT, level TEXT NOT NULL, title TEXT NOT NULL, body_md TEXT, ord INTEGER NOT NULL DEFAULT 0)",
+"CREATE TABLE IF NOT EXISTS chapter_plans (chapter_id TEXT NOT NULL, ord INTEGER NOT NULL, summary TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (chapter_id, ord))",
+"CREATE TABLE IF NOT EXISTS glossary (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, term TEXT NOT NULL, aliases TEXT, definition TEXT, category TEXT)",
+"CREATE TABLE IF NOT EXISTS rule_sets (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, name TEXT NOT NULL, yaml TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1)",
+"CREATE TABLE IF NOT EXISTS workflows (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, name TEXT NOT NULL, graph_json TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)",
+"CREATE TABLE IF NOT EXISTS workflow_runs (id TEXT PRIMARY KEY, workflow_id TEXT NOT NULL, status TEXT NOT NULL, started_at INTEGER NOT NULL, finished_at INTEGER, log_json TEXT, error TEXT)",
+"CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)",
+"CREATE INDEX IF NOT EXISTS idx_chapters_volume ON chapters(volume_id)",
+"CREATE INDEX IF NOT EXISTS idx_skills_name ON skills(name)",
+"CREATE INDEX IF NOT EXISTS idx_characters_name ON characters(name)"
+].join(';');

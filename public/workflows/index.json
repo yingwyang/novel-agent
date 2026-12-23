@@ -1,0 +1,17 @@
+[
+  {
+    "file": "A-write-chapter.json",
+    "name": "按章纲写一章",
+    "description": "读清单 → 循环 → 组装 → 生成 → 检查 → 重试 → 追加"
+  },
+  {
+    "file": "B-best-of-three.json",
+    "name": "一个场景出三版",
+    "description": "三个温度各生成一版供挑选"
+  },
+  {
+    "file": "C-review.json",
+    "name": "审稿",
+    "description": "机械规则 + AI 审稿"
+  }
+]

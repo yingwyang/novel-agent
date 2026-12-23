@@ -1,0 +1,48 @@
+{
+  "name": "@novel-agent/store",
+  "version": "0.2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.types.json && cd ../.. && vite build --config vite.store.config.ts && node scripts/fix-dist-ext.ts"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.4",
+    "typescript": "^5.6.3",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.0.0"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yingwyang/novel-agent.git",
+    "directory": "packages/store"
+  },
+  "homepage": "https://github.com/yingwyang/novel-agent/tree/main/packages/store#readme",
+  "bugs": {
+    "url": "https://github.com/yingwyang/novel-agent/issues"
+  },
+  "author": "yingwyang",
+  "publishConfig": {
+    "access": "public"
+  }
+}

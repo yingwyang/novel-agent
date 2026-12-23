@@ -1,0 +1,53 @@
+{
+  "name": "@novel-agent/core",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.types.json && cd ../.. && vite build --config vite.core.config.ts && node scripts/fix-dist-ext.ts"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "vitest": "^2.1.4",
+    "typescript": "^5.6.3"
+  },
+  "sideEffects": false,
+  "license": "MIT",
+  "description": "中文小说写作引擎：规则检查、工作流编排、AI 生成",
+  "keywords": [
+    "novel",
+    "writing",
+    "workflow",
+    "llm",
+    "chinese"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yingwyang/novel-agent.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/yingwyang/novel-agent/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/yingwyang/novel-agent/issues"
+  },
+  "author": "yingwyang",
+  "publishConfig": {
+    "access": "public"
+  }
+}

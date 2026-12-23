@@ -1,0 +1,42 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物
+dist/
+packages/*/dist/
+.vite/
+*.tsbuildinfo
+
+# 打包产物
+release/
+
+# 数据库与备份（含正文，绝不入库）
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/backups/*.db
+data/backups/pre-restore-*.db
+
+# 由数据库派生的静态导出
+public/data.json
+
+# 截图与崩溃日志
+/*.png
+/shot*.png
+crash.log
+*.log
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 本地临时文件
+/.gitmsg.txt
+/.tmp-*
+/.oc-*
+
+# 编辑器
+.idea/
+.vscode/

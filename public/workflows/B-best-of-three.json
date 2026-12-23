@@ -1,0 +1,255 @@
+{
+  "schemaVersion": "1.0",
+  "id": "wf_best_of_three",
+  "name": "一个场景出三版",
+  "description": "同一个上下文，三个温度各生成一版，返回三份文本供挑选。",
+  "tags": [
+    "中文",
+    "对比"
+  ],
+  "nodes": [
+    {
+      "id": "prev",
+      "type": "readPrev",
+      "version": "1",
+      "params": {
+        "maxChars": 2500
+      },
+      "position": {
+        "x": 40,
+        "y": 60
+      }
+    },
+    {
+      "id": "chars",
+      "type": "readCharacter",
+      "version": "1",
+      "params": {
+        "selector": "on_stage"
+      },
+      "position": {
+        "x": 40,
+        "y": 160
+      }
+    },
+    {
+      "id": "style",
+      "type": "readStyle",
+      "version": "1",
+      "params": {
+        "source": "rules"
+      },
+      "position": {
+        "x": 40,
+        "y": 260
+      }
+    },
+    {
+      "id": "ctx",
+      "type": "composeContext",
+      "version": "1",
+      "params": {
+        "maxTokens": 5000,
+        "order": "人物>风格>前文",
+        "sectionFormat": "【风格】{{style}}\n【人物】{{characters}}\n【前文】{{prev}}\n继续写下一段。"
+      },
+      "position": {
+        "x": 300,
+        "y": 160
+      }
+    },
+    {
+      "id": "g1",
+      "type": "generate",
+      "version": "1",
+      "params": {
+        "temperature": 0.7,
+        "maxTokens": 600,
+        "candidates": 1
+      },
+      "position": {
+        "x": 560,
+        "y": 40
+      }
+    },
+    {
+      "id": "g2",
+      "type": "generate",
+      "version": "1",
+      "params": {
+        "temperature": 0.9,
+        "maxTokens": 600,
+        "candidates": 1
+      },
+      "position": {
+        "x": 560,
+        "y": 150
+      }
+    },
+    {
+      "id": "g3",
+      "type": "generate",
+      "version": "1",
+      "params": {
+        "temperature": 1.1,
+        "maxTokens": 600,
+        "candidates": 1
+      },
+      "position": {
+        "x": 560,
+        "y": 260
+      }
+    },
+    {
+      "id": "c1",
+      "type": "checkStrict",
+      "version": "1",
+      "params": {
+        "minWords": 100,
+        "maxWords": 800
+      },
+      "position": {
+        "x": 800,
+        "y": 40
+      }
+    },
+    {
+      "id": "c2",
+      "type": "checkStrict",
+      "version": "1",
+      "params": {
+        "minWords": 100,
+        "maxWords": 800
+      },
+      "position": {
+        "x": 800,
+        "y": 150
+      }
+    },
+    {
+      "id": "c3",
+      "type": "checkStrict",
+      "version": "1",
+      "params": {
+        "minWords": 100,
+        "maxWords": 800
+      },
+      "position": {
+        "x": 800,
+        "y": 260
+      }
+    },
+    {
+      "id": "show",
+      "type": "display",
+      "version": "1",
+      "params": {},
+      "position": {
+        "x": 1020,
+        "y": 150
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node": "prev",
+        "port": "text"
+      },
+      "to": {
+        "node": "ctx",
+        "port": "prev"
+      }
+    },
+    {
+      "from": {
+        "node": "chars",
+        "port": "text"
+      },
+      "to": {
+        "node": "ctx",
+        "port": "characters"
+      }
+    },
+    {
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "ctx",
+        "port": "style"
+      }
+    },
+    {
+      "from": {
+        "node": "ctx",
+        "port": "prompt"
+      },
+      "to": {
+        "node": "g1",
+        "port": "prompt"
+      }
+    },
+    {
+      "from": {
+        "node": "ctx",
+        "port": "prompt"
+      },
+      "to": {
+        "node": "g2",
+        "port": "prompt"
+      }
+    },
+    {
+      "from": {
+        "node": "ctx",
+        "port": "prompt"
+      },
+      "to": {
+        "node": "g3",
+        "port": "prompt"
+      }
+    },
+    {
+      "from": {
+        "node": "g1",
+        "port": "text"
+      },
+      "to": {
+        "node": "c1",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "g2",
+        "port": "text"
+      },
+      "to": {
+        "node": "c2",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "g3",
+        "port": "text"
+      },
+      "to": {
+        "node": "c3",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "g1",
+        "port": "text"
+      },
+      "to": {
+        "node": "show",
+        "port": "text"
+      }
+    }
+  ]
+}

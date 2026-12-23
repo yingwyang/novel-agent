@@ -1,0 +1,11 @@
+packages:
+  - '.'
+  - 'packages/*'
+
+# pnpm 11 起，依赖的构建脚本必须显式批准，否则 install 在非交互环境直接失败。
+# 这几个都需要跑 postinstall：esbuild/vite 的二进制、better-sqlite3 的原生模块、electron 的运行时。
+allowBuilds:
+  better-sqlite3: true
+  esbuild: true
+  electron: true
+  electron-winstaller: true

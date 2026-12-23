@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 不写 with.version：package.json 的 packageManager 已经指定 pnpm@11.6.0，
+      # 两处同时给会被 action-setup 判成 "Multiple versions of pnpm specified"
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      # server/mcp 的类型检查要读 core 的 dist/*.d.ts，所以 build 必须在前面
+      - name: 构建发布产物
+        run: pnpm build:all
+
+      - name: 类型检查
+        run: |
+          cd packages/core && npx tsc --noEmit
+          cd ../server && npx tsc --noEmit
+          cd ../mcp && npx tsc --noEmit
+
+      - name: 测试
+        run: pnpm test:all
+
+      - name: 校验预设工作流
+        run: node --experimental-strip-types scripts/validate-workflows.ts
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: |
+            packages/core/dist
+            packages/server/dist
+            packages/mcp/dist

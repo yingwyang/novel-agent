@@ -1,0 +1,69 @@
+{
+  "name": "novel-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "中文小说写作引擎：规则检查、工作流编排、AI 生成，一套核心三种接入（库 / HTTP / MCP）",
+  "license": "MIT",
+  "keywords": [
+    "novel",
+    "writing",
+    "workflow",
+    "llm",
+    "chinese",
+    "writing-assistant",
+    "小说",
+    "写作",
+    "工作流"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "electron .",
+    "pack": "vite build && node scripts/pack.cjs",
+    "build:core": "cd packages/core && npm run build",
+    "build:server": "cd packages/server && npm run build",
+    "build:mcp": "cd packages/mcp && npm run build",
+    "build:all": "pnpm build:core && pnpm build:store && pnpm build:server && pnpm build:mcp",
+    "test:all": "cd packages/core && npx vitest run && cd ../store && npx vitest run && cd ../server && npx vitest run && cd ../mcp && npx vitest run",
+    "verify": "node scripts/verify.mjs",
+    "build:store": "cd packages/store && npm run build",
+    "seed": "node --experimental-strip-types scripts/seed-dev.mjs",
+    "serve": "node --experimental-strip-types scripts/serve.ts",
+    "daemon": "node scripts/daemon.mjs"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^2.1.4"
+  },
+  "packageManager": "pnpm@11.6.0+sha512.9a36518224080c6fe5165afdcfe79bfa118c29be703f3f462b1e32efe1e98e47e8750b148e08286250aad4113cc7993ca413c4e2cd447752708c2ee5751bc95f",
+  "dependencies": {
+    "@novel-agent/core": "workspace:*",
+    "@novel-agent/mcp": "workspace:*",
+    "@novel-agent/server": "workspace:*",
+    "@xyflow/react": "^13.0.2",
+    "better-sqlite3": "^13.2.0",
+    "@novel-agent/store": "workspace:*"
+  },
+  "main": "electron/main.cjs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yingwyang/novel-agent.git"
+  },
+  "homepage": "https://github.com/yingwyang/novel-agent#readme",
+  "bugs": {
+    "url": "https://github.com/yingwyang/novel-agent/issues"
+  },
+  "author": "yingwyang"
+}

@@ -1,0 +1,268 @@
+{
+  "schemaVersion": "1.0",
+  "id": "wf_write_chapter",
+  "name": "按章纲写一章",
+  "description": "读段落清单，逐段：组装上下文 → 生成 → 检查 → 不合格重写（最多3次）→ 追加正文并打勾。跑完出整章报告。",
+  "author": "",
+  "tags": [
+    "中文",
+    "网文",
+    "主流程"
+  ],
+  "variables": {
+    "retryMax": 3
+  },
+  "nodes": [
+    {
+      "id": "plan",
+      "type": "readPlan",
+      "version": "1",
+      "params": {
+        "onlyUndone": true
+      },
+      "position": {
+        "x": 40,
+        "y": 40
+      }
+    },
+    {
+      "id": "prev",
+      "type": "readPrev",
+      "version": "1",
+      "params": {
+        "maxChars": 3000
+      },
+      "position": {
+        "x": 40,
+        "y": 140
+      }
+    },
+    {
+      "id": "chars",
+      "type": "readCharacter",
+      "version": "1",
+      "params": {
+        "selector": "on_stage"
+      },
+      "position": {
+        "x": 40,
+        "y": 240
+      }
+    },
+    {
+      "id": "style",
+      "type": "readStyle",
+      "version": "1",
+      "params": {
+        "source": "rules",
+        "maxChars": 1200
+      },
+      "position": {
+        "x": 40,
+        "y": 340
+      }
+    },
+    {
+      "id": "loop",
+      "type": "forEach",
+      "version": "1",
+      "params": {
+        "itemVar": "item",
+        "indexVar": "i",
+        "maxIterations": 20,
+        "body": {
+          "nodes": [
+            {
+              "id": "ctx",
+              "type": "composeContext",
+              "version": "1",
+              "params": {
+                "maxTokens": 7000,
+                "order": "人物>风格>前文",
+                "sectionFormat": "【风格】{{style}}\n【人物】{{characters}}\n【本段要求】{{item}}\n【字数】只写 400-700 字，只写这一件事，不要提前写下一段\n【前文】{{prev}}"
+              }
+            },
+            {
+              "id": "try",
+              "type": "retry",
+              "version": "1",
+              "params": {
+                "maxAttempts": 3,
+                "stopWhen": "pass",
+                "body": {
+                  "nodes": [
+                    {
+                      "id": "gen",
+                      "type": "generate",
+                      "version": "1",
+                      "params": {
+                        "temperature": 0.9,
+                        "maxTokens": 8000,
+                        "candidates": 1
+                      }
+                    },
+                    {
+                      "id": "chk",
+                      "type": "checkStrict",
+                      "version": "1",
+                      "params": {
+                        "maxErrors": 0,
+                        "maxSingleRate": 0.1,
+                        "minWords": 350,
+                        "maxWords": 900
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": {
+                        "node": "gen",
+                        "port": "text"
+                      },
+                      "to": {
+                        "node": "chk",
+                        "port": "text"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "app",
+              "type": "appendParagraph",
+              "version": "1",
+              "params": {
+                "markPlanDone": true,
+                "separator": "\n\n"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "from": {
+                "node": "ctx",
+                "port": "prompt"
+              },
+              "to": {
+                "node": "try",
+                "port": "prompt"
+              }
+            },
+            {
+              "from": {
+                "node": "try",
+                "port": "text"
+              },
+              "to": {
+                "node": "app",
+                "port": "text"
+              }
+            }
+          ]
+        }
+      },
+      "position": {
+        "x": 320,
+        "y": 180
+      }
+    },
+    {
+      "id": "final",
+      "type": "readChapter",
+      "version": "1",
+      "params": {},
+      "position": {
+        "x": 620,
+        "y": 60
+      }
+    },
+    {
+      "id": "report",
+      "type": "checkStrict",
+      "version": "1",
+      "params": {
+        "maxErrors": 0,
+        "maxSingleRate": 0.1,
+        "minWords": 1000,
+        "maxWords": 9000
+      },
+      "position": {
+        "x": 820,
+        "y": 60
+      }
+    },
+    {
+      "id": "show",
+      "type": "display",
+      "version": "1",
+      "params": {},
+      "position": {
+        "x": 1020,
+        "y": 60
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node": "plan",
+        "port": "plan"
+      },
+      "to": {
+        "node": "loop",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "node": "prev",
+        "port": "text"
+      },
+      "to": {
+        "node": "loop",
+        "port": "prev"
+      }
+    },
+    {
+      "from": {
+        "node": "chars",
+        "port": "text"
+      },
+      "to": {
+        "node": "loop",
+        "port": "characters"
+      }
+    },
+    {
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "loop",
+        "port": "style"
+      }
+    },
+    {
+      "from": {
+        "node": "final",
+        "port": "text"
+      },
+      "to": {
+        "node": "report",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "report",
+        "port": "problems"
+      },
+      "to": {
+        "node": "show",
+        "port": "problems"
+      }
+    }
+  ]
+}

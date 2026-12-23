@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "1.0",
+  "id": "wf_review",
+  "name": "审稿",
+  "description": "机械规则 + AI 审稿两部分报告。",
+  "tags": [
+    "中文",
+    "审稿"
+  ],
+  "nodes": [
+    {
+      "id": "ch",
+      "type": "readChapter",
+      "version": "1",
+      "params": {},
+      "position": {
+        "x": 40,
+        "y": 100
+      }
+    },
+    {
+      "id": "rule",
+      "type": "checkStrict",
+      "version": "1",
+      "params": {
+        "maxErrors": 0,
+        "maxSingleRate": 0.1,
+        "minWords": 1000,
+        "maxWords": 9000
+      },
+      "position": {
+        "x": 300,
+        "y": 40
+      }
+    },
+    {
+      "id": "tpl",
+      "type": "template",
+      "version": "1",
+      "params": {
+        "template": "请指出以下章节的逻辑漏洞、人物行为不一致、节奏问题，直接说，不要客套：\n\n{{chapter}}"
+      },
+      "position": {
+        "x": 300,
+        "y": 160
+      }
+    },
+    {
+      "id": "llm",
+      "type": "generate",
+      "version": "1",
+      "params": {
+        "system": "你是资深网文编辑，说话直接，只指出真问题。",
+        "temperature": 0.3,
+        "maxTokens": 1200,
+        "candidates": 1
+      },
+      "position": {
+        "x": 560,
+        "y": 160
+      }
+    },
+    {
+      "id": "show",
+      "type": "display",
+      "version": "1",
+      "params": {},
+      "position": {
+        "x": 800,
+        "y": 160
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node": "ch",
+        "port": "text"
+      },
+      "to": {
+        "node": "rule",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "ch",
+        "port": "text"
+      },
+      "to": {
+        "node": "tpl",
+        "port": "chapter"
+      }
+    },
+    {
+      "from": {
+        "node": "tpl",
+        "port": "text"
+      },
+      "to": {
+        "node": "llm",
+        "port": "prompt"
+      }
+    },
+    {
+      "from": {
+        "node": "llm",
+        "port": "text"
+      },
+      "to": {
+        "node": "show",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "rule",
+        "port": "problems"
+      },
+      "to": {
+        "node": "show",
+        "port": "problems"
+      }
+    }
+  ]
+}
